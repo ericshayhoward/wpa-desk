@@ -126,7 +126,7 @@ describe("telling players where saves live", () => {
     expect(screen.queryByText(/Your progress saves in this browser only/)).toBeNull();
   });
 
-  it("clears the autosave, every slot, the reminder mark, and the planning tools' program, but keeps the theme", async () => {
+  it("clears the autosave, every slot, the reminder mark, the planning tools' program, and paper ledgers, but keeps the theme", async () => {
     const user = userEvent.setup();
     await playGame(user);
     await user.click(screen.getByRole("button", { name: "Leave these for next term and advance" })); // Spring, Year 1
@@ -135,9 +135,10 @@ describe("telling players where saves live", () => {
     localStorage.setItem("wpa-desk:backup", JSON.stringify(backupMark(fresh, NOW, true)));
     localStorage.setItem("wpa-desk:theme", "dark");
     localStorage.setItem("wpa-desk:program", "{}");
+    localStorage.setItem("wpa-desk:paper:year-1", "{}");
 
     await user.click(screen.getByRole("button", { name: "Clear this browser's saves" }));
-    expect(screen.getByText("Erase the autosave, all slots, and any program in the planning tools?")).toBeTruthy();
+    expect(screen.getByText("Erase the autosave, all slots, any program in the planning tools, and any paper ledgers?")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Yes" }));
 
     expect(screen.getByText(/Cleared this browser's saves and started a new session\./)).toBeTruthy();
@@ -145,6 +146,7 @@ describe("telling players where saves live", () => {
     expect(localStorage.getItem("wpa-desk:slot-1")).toBeNull();
     expect(localStorage.getItem("wpa-desk:backup")).toBeNull();
     expect(localStorage.getItem("wpa-desk:program")).toBeNull();
+    expect(localStorage.getItem("wpa-desk:paper:year-1")).toBeNull();
     expect(localStorage.getItem("wpa-desk:theme")).toBe("dark");
     // The fresh session autosaves, with no decisions in it.
     expect(JSON.parse(localStorage.getItem("wpa-desk:autosave")!).summary.decisions).toBe(0);

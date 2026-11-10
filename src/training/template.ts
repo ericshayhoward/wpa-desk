@@ -1,4 +1,4 @@
-import { DEFAULT_ASSUMPTIONS, analyzeTerm } from "../model";
+import { DEFAULT_ASSUMPTIONS, analyzeTerm, type Program } from "../model";
 import { termOf } from "./terms";
 import type { TrainingSession } from "./types";
 
@@ -26,22 +26,32 @@ import type { TrainingSession } from "./types";
  * Unknown placeholders are left as-is so authoring mistakes stay visible.
  */
 export function fillTemplate(text: string, session: TrainingSession): string {
-  const term = termOf(session.termIndex);
-  const a = analyzeTerm(session.program, term, DEFAULT_ASSUMPTIONS);
+  return fillVars(text, templateVars(session.program, session.termIndex));
+}
+
+/** The placeholder values for a program in a term (1 = fall of year 1), outside any session. */
+export function templateVars(program: Program, termIndex: number): Record<string, string> {
+  const term = termOf(termIndex);
+  const a = analyzeTerm(program, term, DEFAULT_ASSUMPTIONS);
   const vars: Record<string, string> = {
     unstaffed: String(a.unstaffedSections),
     unstaffed_sections: `${a.unstaffedSections} section${a.unstaffedSections === 1 ? "" : "s"}`,
     term,
-    next_term: termOf(session.termIndex + 1),
+    next_term: termOf(termIndex + 1),
     deficit: `$${Math.max(0, -a.budgetBalance).toLocaleString("en-US")}`,
     surplus: `$${Math.max(0, a.budgetBalance).toLocaleString("en-US")}`,
     sections: String(a.totalSections),
   };
   for (const line of a.staffing) vars[`sections_${line.rank}`] = String(line.sectionsAssigned);
-  for (const [id, cap] of Object.entries(session.program.policies.caps)) vars[`cap_${id}`] = String(cap);
-  for (const p of session.program.instructors) {
+  for (const [id, cap] of Object.entries(program.policies.caps)) vars[`cap_${id}`] = String(cap);
+  for (const p of program.instructors) {
     vars[`headcount_${p.rank}`] = String(p.headcount);
     vars[`pay_${p.rank}`] = `$${p.costPerSection.toLocaleString("en-US")}`;
   }
+  return vars;
+}
+
+/** Fills {{placeholders}} from given values; unknown ones are left as-is. */
+export function fillVars(text: string, vars: Record<string, string>): string {
   return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (whole, key: string) => vars[key] ?? whole);
 }

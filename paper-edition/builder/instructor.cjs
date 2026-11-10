@@ -4,6 +4,7 @@ const Dd = require("./data.cjs");
 const PT = require("./parts.cjs");
 const WS = require("./worksheets.cjs");
 const S = require("./student.cjs");
+const QR = require("./qr.cjs");
 const { LETTERS } = PT;
 
 const NEW = () => new L.D.Paragraph({ children: [], pageBreakBefore: true });
@@ -36,8 +37,10 @@ function replyBlock(resp, vars) {
 }
 
 function consequenceCard(s, op, i, cons, tag) {
-  const code = `${s.code}-${LETTERS[i]}${tag ? ` (${tag})` : ""}`;
-  const sealedCode = (n) => `${s.code}-${LETTERS[i]}${tag === "persuaded" ? "+" : tag === "not persuaded" ? "−" : ""}·Y2`;
+  // Codes match the web app's (src/training/paper.ts): + persuaded, − not persuaded.
+  const short = `${s.code}-${LETTERS[i]}${tag === "persuaded" ? "+" : tag === "not persuaded" ? "−" : ""}`;
+  const code = `${short}${tag ? ` (${tag})` : ""}`;
+  const sealedCode = () => `${short}·Y2`;
   const lines = Dd.ledger(cons.changes);
   const extra = [];
   if (tag === "persuaded") lines.trust.push("Political capital +2 (the memo persuaded)");
@@ -66,7 +69,11 @@ function consequenceCard(s, op, i, cons, tag) {
     ...(lines.small.length ? [P(`__Too small for the ledger:__ ${lines.small.join("; ")}.`, { size: 16, color: GREY, before: 40 })] : []),
     ...(cards.length ? [P(`**Sealed cards to give this office:** ${cards.join("; ")}.`, { size: 18, before: 60 })] : []),
   ];
-  return Card(`${code}  ·  ${s.sc.title}`, body, { subtitle: `${LETTERS[i]}: ${op.label}`, cantSplit: false });
+  return Card(`${code}  ·  ${s.sc.title}`, body, {
+    subtitle: `${LETTERS[i]}: ${op.label}`,
+    cantSplit: false,
+    qr: QR.block(QR.url.card(short), "Scan to add to your ledger", { inches: 0.8 }),
+  });
 }
 
 function replyCards(s) {
@@ -91,7 +98,7 @@ function sealedCards() {
       ...PT.bodyParas(c.note, {}, { size: 19 }),
       ...(lines.length ? [P("**Change the ledger** (Year 2 column)", { size: 18, after: 30 }), ...Bullets(lines, { size: 18, after: 20 })] : [P("No change on the ledger.", { size: 18, italic: true })]),
       ...(c.ledger.small.length ? [P(`__Too small for the ledger:__ ${c.ledger.small.join("; ")}.`, { size: 16, color: GREY })] : []),
-    ]));
+    ], { qr: QR.block(QR.url.card(c.code), "Scan when you open it", { inches: 0.8 }) }));
   }
   return out;
 }
@@ -127,6 +134,14 @@ function runningIt() {
       "Print or send The Late Hire handout (a separate file) for offices that will need it. Don't put it in the student packet: whether it comes is a consequence.",
       "Copy the class tracker. It's how you'll know which cards each office gets.",
     ], { size: 19 }),
+    H2("The QR codes"),
+    P("Every reply card, sealed card, and in-tray sheet has a QR code that opens a page of the web version on a phone or laptop. Nothing to install, and no accounts. Students use them three ways:", { size: 19 }),
+    ...Bullets([
+      "**A digital ledger.** Scanning a reply card shows it and offers to add it to the office's ledger, which works out trust, capital, hours, caps, and the budget from the cards, by the same rules as the printed one. It flags a card that breaks a rule (an option the ledger's trust doesn't allow, or The Late Hire on a ledger with no gap), which is worth a look before you hand back the next card.",
+      "**The in-tray.** An in-tray sheet's code opens its documents, with the numbers as the office's own cards have left them (The Late Hire states its real gap), and the planning tools set to that office's program, for checking a worksheet.",
+      "**The debrief.** Once a card is on the ledger, its page shows the debrief too.",
+    ], { size: 18 }),
+    P("The printed ledger is still the one that counts. The digital one lives in the student's browser only; students can download a copy to send you. Anyone who types a card's address can read it, just as anyone can play the web game ahead, so the codes are a convenience, not a lock.", { size: 18 }),
     H2("A five-session calendar"),
     P("Weeks are counted from the start of the unit. Five sessions, one a week, is a comfortable pace; it can be run in three by doing two steps a session.", { size: 18, color: GREY }),
     T([900, 3700, 2400, 2360], [
@@ -141,9 +156,9 @@ function runningIt() {
     P("In the game, The Late Hire arrives only if the departures leave spring sections uncovered, and that depends on The Cap Memo. Three adjuncts withdraw, leaving 11 adjuncts and room for 57 sections:", { size: 19 }),
     T([4360, 2000, 3000], [
       ["The office's spring caps", "Spring sections", "The Late Hire"],
-      ["24 (the dean was persuaded, CM-B persuaded)", "60", "Arrives: write “3 sections”"],
+      ["24 (the dean was persuaded, CM-B+)", "60", "Arrives: write “3 sections”"],
       ["25 (the compromise, CM-C)", "59", "Arrives: write “2 sections”"],
-      ["27 (CM-A, CM-B not persuaded, CM-D)", "54", "Doesn't arrive"],
+      ["27 (CM-A, CM-B−, CM-D)", "54", "Doesn't arrive"],
     ], { header: true, size: 18 }),
     P("Offices that raised caps to 27 have slack this spring, which is itself a consequence worth discussing. In the game, the bigger sections drive adjuncts away, and the crisis comes a year later instead.", { size: 18, before: 80 }),
     H2("Other ways to play"),
@@ -162,7 +177,7 @@ function deansDesk() {
       "Look at the decision the office marked. Find the reply card with that code (scenario initials plus the option's letter).",
       "If the option has two cards (persuaded and not persuaded), run the evidence check below.",
       "If the card offers replies by trust, use the reader's trust on the office's ledger **before** this decision.",
-      "Hand back the card, the debrief sheet, and any sealed cards the card names. The office changes its own ledger; glance at it when you next collect.",
+      "Hand back the card, the debrief sheet, and any sealed cards the card names. The office changes its own ledger (and can scan the card into its digital one); glance at it when you next collect.",
       "Note the choice on the class tracker.",
     ], { numbered: true, size: 19 }),
     H2("The evidence check"),
@@ -197,7 +212,7 @@ function tracker() {
   return [
     Kicker("Copy this page", { page: true }),
     H1("Class tracker"),
-    P("One row per office. + means persuaded, − not persuaded.", { size: 18, color: GREY }),
+    P("One row per office. Write the card's code: + means persuaded, − not persuaded.", { size: 18, color: GREY }),
     T([1700, 1100, 800, 900, 1300, 1000, 800, 1760], rows, { header: true, size: 16, rowHeight: 900 }),
   ];
 }
@@ -209,7 +224,7 @@ function arReply() {
     P("**Reply from Dr. Cherry**", { size: 19, after: 40 }),
     ...PT.bodyParas(y.reply.body, {}, { size: 19 }),
     P("No change on the ledger. In the game, annual reports are reflective: kept in the case files for instructors, never scored.", { size: 17, color: GREY }),
-  ], { subtitle: "Program data section, for the report to Dr. Hale and the dean" });
+  ], { subtitle: "Program data section, for the report to Dr. Hale and the dean", qr: QR.block(QR.url.card("AR"), "Scan to add to your ledger", { inches: 0.8 }) });
 }
 
 function build() {

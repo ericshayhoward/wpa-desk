@@ -141,13 +141,13 @@ export function SavesPanel({ session, onLoad, onNewSession, onClearAll, onExport
 
       <h3>On a shared computer</h3>
       <p className="muted small">
-        Your memos and reflections stay in this browser for whoever uses it next, and so does any program entered in the
-        planning tools. When you're done, export what you want to keep, then clear the autosave, all three slots, and that
-        program. The theme and campus map settings stay.
+        Your memos and reflections stay in this browser for whoever uses it next, and so do any program entered in the
+        planning tools and any paper edition ledger. When you're done, export what you want to keep, then clear the
+        autosave, all three slots, that program, and the paper ledgers. The theme and campus map settings stay.
       </p>
       <ConfirmButton
         label="Clear this browser's saves"
-        confirm="Erase the autosave, all slots, and any program in the planning tools?"
+        confirm="Erase the autosave, all slots, any program in the planning tools, and any paper ledgers?"
         onConfirm={() => {
           onClearAll();
           refresh();

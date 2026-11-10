@@ -7,10 +7,12 @@ import { parse } from "yaml";
 import {
   parseArc,
   parseCast,
+  parsePaperEdition,
   parseScenario,
   validateScenarioLinks,
   type Arc,
   type Character,
+  type PaperEdition,
   type Scenario,
 } from "../training";
 import castYaml from "./cast/midland-state.yaml?raw";
@@ -49,6 +51,26 @@ export const ARCS: Arc[] = Object.entries(arcFiles)
 
 /** Three years as assistant director, ending with the Year 3 annual report. */
 export const STANDARD_ARC: Arc = ARCS.find((a) => a.id === "standard")!;
+
+const paperFiles = import.meta.glob("./paper/*.yaml", { query: "?raw", import: "default", eager: true }) as Record<
+  string,
+  string
+>;
+
+/** Printed packets: which scenarios they hold and the codes on their cards. */
+export const PAPER_EDITIONS: PaperEdition[] = Object.entries(paperFiles)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([path, raw]) => {
+    try {
+      return parsePaperEdition(parse(raw), SCENARIOS, ARCS);
+    } catch (err) {
+      throw new Error(`${path}: ${(err as Error).message}`);
+    }
+  });
+
+export function paperEditionById(id: string): PaperEdition | undefined {
+  return PAPER_EDITIONS.find((e) => e.id === id);
+}
 
 export function scenarioById(id: string): Scenario | undefined {
   return SCENARIOS.find((s) => s.id === id);

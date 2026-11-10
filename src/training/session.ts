@@ -408,12 +408,12 @@ export function describeProgramChanges(program: Program, changes: ProgramChange[
 }
 
 /** A computed change that came out to nothing (e.g., covering a deficit of $0). */
-function isNoop(c: ProgramChange): boolean {
+export function isNoop(c: ProgramChange): boolean {
   return c.kind === "adjustBudget" && c.delta === 0;
 }
 
 /** Turns scenario changes into concrete ProgramChanges against the current program. */
-function resolveChanges(program: Program, term: ReturnType<typeof termOf>, changes: ScenarioChange[]): ProgramChange[] {
+export function resolveChanges(program: Program, term: ReturnType<typeof termOf>, changes: ScenarioChange[]): ProgramChange[] {
   let working = program;
   const out: ProgramChange[] = [];
   for (const c of changes) {

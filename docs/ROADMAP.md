@@ -14,6 +14,14 @@ Living list of what's next and what's further out. Design details live in
   schedule (CSV) instead of typing seat demand. See "Working mode" in
   `DESIGN.md`.
 
+- **Paper edition**: started. Done: Year 1 sample packets (Word, from
+  `paper-edition/builder`), the paper rules in `src/training/paper.ts`, and
+  the QR pages (digital ledger, card pages, scenario in-tray pages). Next: the
+  packet builder under Teach (choose scenarios and starting conditions,
+  generate packets with QR codes in the browser), more editions (Years 2–3),
+  and collecting offices' ledgers for instructor review. See "The paper
+  edition" in `DESIGN.md`.
+
 - ~~**Instructor review mode**~~ — done: read-only review of student save
   files (class overview with CSV download, per-scenario choice summary,
   per-student case files). Follow-ups: sortable columns; remembering opened

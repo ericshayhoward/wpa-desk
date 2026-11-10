@@ -3,6 +3,7 @@ const { P, H1, H2, H3, Kicker, Bullets, Ruled, Boxes, T, Card, Note, BOX, GREY, 
 const Dd = require("./data.cjs");
 const PT = require("./parts.cjs");
 const WS = require("./worksheets.cjs");
+const QR = require("./qr.cjs");
 
 const LICENSE = [
   P("**WPA Desk by Eric Shay Howard** · ericshayhoward.com/projects/wpa-desk/", { size: 17, after: 40 }),
@@ -36,7 +37,7 @@ function howToPlay() {
       "**Decide as an office.** Talk it over, then choose one option. Pay its cost on your ledger at once: cross off its hours and subtract its political capital.",
       "**Write the memo,** if your option has one. Some options require a memo; for others it's optional. Attach a worksheet if your reader will want the numbers.",
       "**Hand it in.** Give your professor the in-tray sheet with your decision marked, plus the memo and anything attached.",
-      "**Read the reply card,** and change your ledger exactly as it says. Keep the card with your packet.",
+      "**Read the reply card,** and change your ledger exactly as it says. Keep the card with your packet. (You can also scan its QR code to add it to your digital ledger.)",
       "**Close the term.** Hours you didn't spend go to your dissertation. Record the term's caps and budget balance.",
     ], { numbered: true, size: 19 }),
     H2("The rules"),
@@ -49,8 +50,13 @@ function howToPlay() {
       ["Later consequences", "Some choices come back later. Your professor may hand you a sealed card marked with a term. Don't open it until that term begins."],
       ["Scores", "There are no right answers here. Experienced WPAs disagree about every one of these decisions, and the debrief sheet after each one says what they weigh."],
     ], { size: 18, firstColShade: true }),
-    H2("The practice desk (optional)"),
-    P("WPA Desk also runs in a web browser at **ericshayhoward.com/wpa-desk/**. Under **Plan** on its start screen, the staffing planner and cap calculator run the same numbers as your worksheets, so you can check your math there. Your decisions and memos on paper are the ones that count, and the memos are yours to write.", { size: 19 }),
+    H2("On your phone (optional)"),
+    P("The QR codes in this packet and on the reply cards open pages of WPA Desk in a web browser (ericshayhoward.com/wpa-desk/). Nothing to install, and nothing you enter leaves your browser.", { size: 19 }),
+    ...Bullets([
+      "**Your digital ledger** (the code on the ledger page). Scan each reply card as it comes back, and the ledger works out trust, capital, hours, caps, and the budget by the same rules as this page. It also says if a card doesn't fit the rules, so you can check with your professor.",
+      "**The in-tray online** (the code on each in-tray sheet): the documents, and the staffing planner and cap calculator set to your office's program as your cards have left it, so you can check your worksheet's math.",
+    ], { size: 19 }),
+    P("Your printed ledger, decisions, and memos are the ones that count, and the memos are yours to write.", { size: 19 }),
   ];
 }
 
@@ -92,7 +98,7 @@ function ledgerPage() {
   const people = Dd.PEOPLE.map((p) => [p.name, String(Dd.levelOf(p.trust)), "", "", "", "", ""]);
   return [
     Kicker("Keep this page up to date after every reply card", { page: true }),
-    H1("Program Ledger"),
+    ...L.WithQr([H1("Program Ledger"), P("Scan the code to keep a digital copy as well. This page still counts.", { size: 17, color: GREY, after: 60 })], QR.block(QR.url.ledger(), "Your digital ledger")),
     P("Office of ______________________________  and  ______________________________", { size: 19, after: 120 }),
     H3("Admin hours (cross off one box per hour)"),
     P("**Fall, Year 1**", { size: 18, after: 20 }),

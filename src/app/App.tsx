@@ -4,6 +4,8 @@ import { SCENARIOS, STANDARD_ARC } from "../content";
 import { startSession, type TrainingSession } from "../training";
 import { Brand, Colophon, HomeButton, ThemeToggle } from "./Frame";
 import { Game } from "./Game";
+import { PaperDesk } from "./PaperDesk";
+import { paperHash, parsePaperHash, type PaperRoute } from "./paperRoute";
 import { Planner } from "./Planner";
 import { ReviewMode } from "./ReviewMode";
 import { StartScreen } from "./StartScreen";
@@ -17,15 +19,49 @@ type Screen =
   | { kind: "home" }
   | { kind: "game"; session: TrainingSession; note: string | null }
   | { kind: "plan" }
-  | { kind: "review" };
+  | { kind: "review" }
+  | { kind: "paper"; route: PaperRoute };
+
+/** Only the paper edition has addresses of its own (QR codes open them); every other screen starts from Home. */
+function screenFromHash(): Screen {
+  const route = typeof window === "undefined" ? null : parsePaperHash(window.location.hash);
+  return route ? { kind: "paper", route } : { kind: "home" };
+}
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>({ kind: "home" });
-  const home = () => setScreen({ kind: "home" });
+  const [screen, setScreen] = useState<Screen>(screenFromHash);
+  const home = () => {
+    if (window.location.hash) history.pushState(null, "", window.location.pathname + window.location.search);
+    setScreen({ kind: "home" });
+  };
+  const openPaper = (route: PaperRoute) => {
+    const hash = paperHash(route);
+    if (window.location.hash !== hash) history.pushState(null, "", hash);
+    setScreen({ kind: "paper", route });
+  };
 
+  // Back and Forward move between paper pages, and out to Home.
+  useEffect(() => {
+    const onNavigate = () => {
+      const next = screenFromHash();
+      setScreen((s) => (next.kind === "paper" || s.kind === "paper" ? next : s));
+    };
+    window.addEventListener("popstate", onNavigate);
+    window.addEventListener("hashchange", onNavigate);
+    return () => {
+      window.removeEventListener("popstate", onNavigate);
+      window.removeEventListener("hashchange", onNavigate);
+    };
+  }, []);
+
+  const paperPage = screen.kind === "paper" ? paperHash(screen.route) : "";
   useEffect(() => {
     document.scrollingElement?.scrollTo?.({ top: 0 });
-  }, [screen.kind]);
+  }, [screen.kind, paperPage]);
+
+  if (screen.kind === "paper") {
+    return <PaperDesk route={screen.route} onNavigate={openPaper} onHome={home} />;
+  }
 
   if (screen.kind === "game") {
     return <Game initial={screen.session} initialNote={screen.note} onHome={home} />;
@@ -73,6 +109,7 @@ export function App() {
         }}
         onPlan={() => setScreen({ kind: "plan" })}
         onReview={() => setScreen({ kind: "review" })}
+        onPaper={(edition) => openPaper({ view: "ledger", edition })}
       />
       <Colophon />
     </div>

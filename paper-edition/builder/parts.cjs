@@ -2,6 +2,7 @@
 const L = require("./lib.cjs");
 const { P, H1, H2, H3, Kicker, Bullets, Ruled, T, Card, Note, BOX, GREY, HFONT, W } = L;
 const Dd = require("./data.cjs");
+const QR = require("./qr.cjs");
 const { FROM, SHORT, fill, PEOPLE } = Dd;
 
 const VARS_FALL = { next_term: "spring", deficit: "$8,600", cap_ENGL101: "24" };
@@ -86,8 +87,7 @@ function memoPage(sc, o = {}) {
 function scenarioSheet(sc, o) {
   return [
     Kicker(o.kicker, { page: true }),
-    H1(sc.title),
-    ...(o.intro ? [P(o.intro, { italic: true, size: 19, color: "444444" })] : []),
+    ...L.WithQr([H1(sc.title), ...(o.intro ? [P(o.intro, { italic: true, size: 19, color: "444444" })] : [])], QR.block(QR.url.scenario(sc.id), "The in-tray online")),
     ...sc.documents.flatMap((d) => documentCard(d, o.vars)),
     Kicker(o.kicker, { page: true }),
     H2(`Your options: ${sc.title}`),

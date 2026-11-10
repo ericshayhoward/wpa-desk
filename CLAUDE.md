@@ -69,12 +69,12 @@ npm run build
   `wpa-desk:backup` mark (set on export/import, or "Not now" until next
   term), and `requestPersistence()` runs once after the first decision.
   Until the first decision, the desk says saves stay in this browser; the
-  Saves tab's `clearBrowserSaves()` erases autosave, slots, the mark, and
+  Saves tab's `clearBrowserSaves()` erases autosave, slots, the mark, paper ledgers, and
   the planning tools' program (not the theme or campus choice) for shared
   computers, and the Saves panel says so.
 - Screens: `App.tsx` routes between the start screen (`StartScreen.tsx`:
   Play, Plan, Teach), the game (`Game.tsx`), the planning tools
-  (`Planner.tsx`), and instructor review. Leaving one never changes
+  (`Planner.tsx`), instructor review, and the paper edition's pages. Leaving one never changes
   another's state; only the game reads or writes the autosave. Chrome every
   screen shares (theme toggle, Home, `Colophon`) is in `Frame.tsx`.
 - The planning tools are the game's own tool components with `planning`
@@ -129,6 +129,16 @@ npm run build
   `clearBrowserSaves()` like the theme.
   The stat tiles size by the masthead's width (a container query in
   `styles.css`): check narrow widths with and without the Unstaffed tile.
+- Paper edition (see "The paper edition" in DESIGN.md): rules in
+  `src/training/paper.ts`, editions in `src/content/paper/*.yaml`, pages in
+  `PaperDesk.tsx`, `PaperCardView.tsx`, `PaperScenarioView.tsx`. These are
+  the only screens with addresses (`src/app/paperRoute.ts`), because QR
+  codes in printed packets open them: never change an address or a card
+  code without reading the old form. The digital ledger stores only card
+  codes (`wpa-desk:paper:<edition>`) and replays them; it must follow the
+  printed rules exactly. The packet scripts in `paper-edition/builder`
+  print the same codes; rebuild the packets (and re-save the PDFs from
+  Word) when scenarios in an edition change.
 - Long-term goal: a hosted multi-user version; see `docs/ROADMAP.md` before
   making choices that would only work local-only.
 - Arcs (`src/content/arcs/*.yaml`, parsed by `parseArc()`) set a

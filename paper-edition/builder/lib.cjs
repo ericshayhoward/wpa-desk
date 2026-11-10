@@ -133,33 +133,59 @@ function T(widths, rows, o = {}) {
   return new Table({ width: { size: total, type: WidthType.DXA }, columnWidths: widths, rows: trs });
 }
 
-/** A cut-out card: a bordered single-cell table with a shaded title bar. */
+/**
+ * A cut-out card: a bordered table with a shaded title bar. With `o.qr`
+ * (paragraphs, e.g. from qr.block), the code sits at the right of the title bar.
+ */
 function Card(title, children, o = {}) {
+  const QR_W = 1500;
+  const widths = o.qr ? [W - QR_W, QR_W] : [W];
+  const shade = { type: ShadingType.CLEAR, color: "auto", fill: o.fill ?? SHADE };
+  const titleCells = [new TableCell({
+    width: { size: widths[0], type: WidthType.DXA },
+    shading: shade,
+    margins: { top: 80, bottom: 80, left: 160, right: 160 },
+    borders: allBorders(12, "444444"),
+    verticalAlign: D.VerticalAlign.CENTER,
+    children: [
+      P(title, { bold: true, font: HFONT, size: 21, after: 0, keepNext: true }),
+      ...(o.subtitle ? [P(o.subtitle, { font: HFONT, size: 17, color: "444444", after: 0, keepNext: true })] : []),
+    ],
+  })];
+  if (o.qr) titleCells.push(new TableCell({
+    width: { size: QR_W, type: WidthType.DXA },
+    shading: { type: ShadingType.CLEAR, color: "auto", fill: "FFFFFF" },
+    margins: { top: 60, bottom: 40, left: 60, right: 60 },
+    borders: allBorders(12, "444444"),
+    children: o.qr,
+  }));
   const rows = [
+    new TableRow({ cantSplit: true, children: titleCells }),
     new TableRow({
       cantSplit: true,
       children: [new TableCell({
         width: { size: W, type: WidthType.DXA },
-        shading: { type: ShadingType.CLEAR, color: "auto", fill: o.fill ?? SHADE },
-        margins: { top: 80, bottom: 80, left: 160, right: 160 },
-        borders: allBorders(12, "444444"),
-        children: [
-          P(title, { bold: true, font: HFONT, size: 21, after: 0, keepNext: true }),
-          ...(o.subtitle ? [P(o.subtitle, { font: HFONT, size: 17, color: "444444", after: 0, keepNext: true })] : []),
-        ],
-      })],
-    }),
-    new TableRow({
-      cantSplit: true,
-      children: [new TableCell({
-        width: { size: W, type: WidthType.DXA },
+        columnSpan: widths.length,
         margins: { top: 100, bottom: 100, left: 160, right: 160 },
         borders: allBorders(12, "444444"),
         children: children.length ? children : [P("")],
       })],
     }),
   ];
-  return [new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [W], rows }), P("", { after: 200 })];
+  return [new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: widths, rows }), P("", { after: 200 })];
+}
+
+/** Text on the left, a QR code block on the right: for the top of a page. */
+function WithQr(left, qr) {
+  const QR_W = 1700;
+  const none = noBorders();
+  return [new Table({
+    width: { size: W, type: WidthType.DXA }, columnWidths: [W - QR_W, QR_W],
+    rows: [new TableRow({ cantSplit: true, children: [
+      new TableCell({ width: { size: W - QR_W, type: WidthType.DXA }, borders: none, margins: { left: 0, right: 200 }, children: left }),
+      new TableCell({ width: { size: QR_W, type: WidthType.DXA }, borders: none, margins: { left: 0, right: 0 }, children: qr }),
+    ] })],
+  })];
 }
 
 /** A shaded note box. */
@@ -217,4 +243,4 @@ function doc(label, children) {
   });
 }
 
-module.exports = { D, P, H1, H2, H3, Kicker, Bullets, Break, Ruled, Boxes, T, Card, Note, doc, runs, W, BOX, GREY, HFONT, noBorders, allBorders };
+module.exports = { D, P, H1, H2, H3, Kicker, Bullets, Break, Ruled, Boxes, T, Card, WithQr, Note, doc, runs, W, BOX, GREY, HFONT, noBorders, allBorders };

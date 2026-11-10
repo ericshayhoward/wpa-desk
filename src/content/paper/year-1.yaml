@@ -1,0 +1,42 @@
+# The paper edition's Year 1 packets: two terms at Midland State, with the
+# Year 2 fall as an epilogue where the sealed cards open.
+#
+# Codes are printed on the reply cards and in their QR codes, so changing
+# one means reprinting the packets (paper-edition/builder).
+
+id: year-1
+title: Year 1 at Midland State
+arc: standard
+terms: [1, 2]
+
+# Rows on the printed ledger, in order.
+people:
+  - dean
+  - chair
+  - fyw_director
+  - provost_office
+  - gta_cohort
+  - adjunct_faculty
+  - students
+  - accreditor
+
+scenarios:
+  - scenario: cap-memo
+    code: CM
+    term: 1
+    evidence: "Worksheet 1: Caps and costs"
+  - scenario: syllabus-holdout
+    code: SH
+    term: 1
+  - scenario: late-hire
+    code: LH
+    term: 2
+    handout: true
+    evidence: "Worksheet 2: Spring staffing"
+  - scenario: grade-appeal
+    code: GA
+    term: 2
+
+report:
+  code: AR
+  term: 2

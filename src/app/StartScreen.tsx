@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { STAGE_LABELS, type TrainingSession } from "../training";
+import { PAPER_EDITIONS } from "../content";
 import { ThemeToggle } from "./Frame";
 import { AUTOSAVE, importFile, readSlot } from "./storage";
 import { Icon, Logo } from "./ui";
@@ -14,10 +15,12 @@ interface Props {
   onOpenFile: (session: TrainingSession, note: string) => void;
   onPlan: () => void;
   onReview: () => void;
+  /** The paper edition's digital ledger, for offices playing on printed packets. */
+  onPaper: (edition: string) => void;
 }
 
 /** The front door: play the game, use the planning tools, or review students' work. */
-export function StartScreen({ onResume, onNewGame, onOpenFile, onPlan, onReview }: Props) {
+export function StartScreen({ onResume, onNewGame, onOpenFile, onPlan, onReview, onPaper }: Props) {
   // Read once: the autosave doesn't change while this screen is open.
   const [autosave] = useState(() => readSlot(AUTOSAVE));
   const [confirming, setConfirming] = useState(false);
@@ -166,6 +169,26 @@ export function StartScreen({ onResume, onNewGame, onOpenFile, onPlan, onReview 
             </p>
           </section>
         </div>
+
+        <section className="card paper-path" aria-labelledby="path-paper">
+          <h2 id="path-paper" className="card-title">
+            <span className="icon-chip" aria-hidden="true">
+              <Icon name="pen" size={16} />
+            </span>
+            Paper edition
+          </h2>
+          <p className="muted">
+            Playing with printed packets? Keep your office's ledger here too: add each reply card your professor hands
+            back, and open each scenario's in-tray and planning tools. The QR codes in the packets open these pages.
+          </p>
+          <div className="row-start">
+            {PAPER_EDITIONS.map((e) => (
+              <button key={e.id} className="secondary" onClick={() => onPaper(e.id)}>
+                {e.title}: your ledger
+              </button>
+            ))}
+          </div>
+        </section>
 
         <p className="storage-note">
           <Icon name="save" size={16} />

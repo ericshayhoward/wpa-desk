@@ -5,7 +5,15 @@
  */
 import { createProgramFile, parseProgramFile, type LocalAssumptions, type Program, type ProgramFile } from "../model";
 import { ARCS, SCENARIOS } from "../content";
-import { SAVE_FORMAT, createSave, parseSave, type SaveFile, type TrainingSession } from "../training";
+import {
+  SAVE_FORMAT,
+  createSave,
+  parsePaperLedgerFile,
+  parseSave,
+  type PaperLedgerFile,
+  type SaveFile,
+  type TrainingSession,
+} from "../training";
 
 const PREFIX = "wpa-desk:";
 export const AUTOSAVE = "autosave";
@@ -40,15 +48,78 @@ export function writeSlot(slot: SlotId, session: TrainingSession, label: string)
 }
 
 /**
- * Erases the autosave, every slot, the export reminder's mark, and the
- * program entered in the planning tools, for a shared computer: a real
- * program's pay and budget figures are no less private than a game. The
- * theme and campus panel choice stay.
+ * Erases the autosave, every slot, the export reminder's mark, the program
+ * entered in the planning tools, and paper edition ledgers, for a shared
+ * computer: a real program's pay and budget figures are no less private than
+ * a game. The theme and campus panel choice stay.
  */
 export function clearBrowserSaves(): void {
   for (const slot of [AUTOSAVE, ...SLOTS] satisfies SlotId[]) deleteSlot(slot);
   writeBackup(null);
   deleteWorkingProgram();
+  deletePaperLedgers();
+}
+
+// ---- Paper edition ledgers (one per edition) ------------------------------
+
+const PAPER = PREFIX + "paper:";
+
+export type PaperReadResult = { ok: true; file: PaperLedgerFile } | { ok: false; error: string } | { ok: false; empty: true };
+
+export function readPaperLedger(edition: string): PaperReadResult {
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(PAPER + edition);
+  } catch {
+    return { ok: false, error: "This browser isn't allowing saved data, so the ledger won't be kept after you leave." };
+  }
+  if (raw === null) return { ok: false, empty: true };
+  try {
+    return { ok: true, file: parsePaperLedgerFile(JSON.parse(raw)) };
+  } catch (err) {
+    return { ok: false, error: err instanceof SyntaxError ? "The saved ledger is damaged." : (err as Error).message };
+  }
+}
+
+/** Returns an error message, or null on success. */
+export function writePaperLedger(file: PaperLedgerFile): string | null {
+  try {
+    localStorage.setItem(PAPER + file.edition, JSON.stringify(file));
+    return null;
+  } catch {
+    return "Couldn't save in this browser: its storage is unavailable or full. Download a copy to keep your ledger.";
+  }
+}
+
+export function deletePaperLedgers(): void {
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(PAPER)) keys.push(k);
+    }
+    for (const k of keys) localStorage.removeItem(k);
+  } catch {
+    // Nothing to do; the ledgers are unreachable either way.
+  }
+}
+
+/** Downloads the office's ledger as a file and returns its name. */
+export function downloadPaperLedger(file: PaperLedgerFile): string {
+  const name = `wpa-desk-paper-${file.edition}-${new Date().toISOString().slice(0, 10)}.json`;
+  download(name, JSON.stringify(file, null, 2));
+  return name;
+}
+
+/** Parses an opened ledger file's text. Throws with a student-readable message. */
+export function importPaperLedger(text: string): PaperLedgerFile {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error("That file isn't a WPA Desk paper ledger (it isn't valid JSON).");
+  }
+  return parsePaperLedgerFile(raw);
 }
 
 export function deleteSlot(slot: SlotId): void {

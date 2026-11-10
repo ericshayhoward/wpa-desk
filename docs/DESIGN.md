@@ -535,6 +535,55 @@ Groundwork already in place:
 - **Everything is data.** Program, cast, arcs, and scenarios are content, so
   presets and variants are content too.
 
+### The paper edition (started)
+
+The same scenarios run on printed packets: students decide and write on
+paper, and the professor hands back reply cards written in advance from each
+option's consequence. The writing is the point of the course, and it stays on
+paper; the web app becomes the shell around the packets. Professors will
+build packets there (the planned packet builder under Teach); students reach
+it through QR codes printed in the packets.
+
+**Paper rules** (`src/training/paper.ts`). Trust is a level from 1 to 5,
+banded from game trust (`paperLevel`); a game change of 1–2 points is too
+small for the ledger, 3–9 is one step, 10 or more is two (`paperSteps`).
+Replies read warm at 4–5 and cool at 1–2. Capital, hours, persuasion's +2,
+and option requirements follow the game. The program (caps, staffing,
+budget) runs on the model, so the planning tools can show an office's own
+program.
+
+**Editions** (`src/content/paper/*.yaml`, parsed by `parsePaperEdition`)
+name the scenarios, their terms, and their two- or three-letter codes. A
+card's code is the scenario code, the option's letter, and + or − for a
+persuasion outcome (`CM-B+`); a sealed card for an unannounced later
+consequence adds the year it opens (`CM-B+·Y2`); the year-end report's card
+is its own code (`AR`). Codes and addresses are printed, so they can't change
+once packets are out.
+
+**QR pages** (`#/paper/<edition>`, `/s/<scenario>`, `/c/<code>`; see
+`src/app/paperRoute.ts`). The app is a static site, so everything after `#`
+stays in the browser:
+
+- The **digital ledger** stores only the card codes the office adds
+  (`wpa-desk:paper:<edition>`, a versioned `wpa-desk-paper-ledger` file) and
+  replays them in term order (`replayPaperLedger`), so it can't drift from the
+  rules. It flags cards that break them (an option the ledger's trust doesn't
+  allow, a second card for one scenario, The Late Hire with no gap, a sealed
+  card without the card that hands it out). Download and open a copy; "Clear
+  this browser's saves" erases it.
+- A **card page** shows what happens, the reply at the office's trust, and the
+  ledger changes, and adds it on request (replacing another card for the same
+  scenario). A sealed card asks before it opens. The debrief follows once the
+  card is on the ledger.
+- A **scenario page** shows the in-tray with placeholders filled from the
+  office's program as its earlier cards left it (`paperProgramFor`), the
+  options with requirements against the ledger, and the scenario's tools on
+  that program.
+
+Next: the packet builder in the app (choose scenarios and starting
+conditions, print packets with codes), and a way for professors to collect
+offices' ledgers.
+
 ## 5. Working mode (started)
 
 ### The start screen
@@ -547,6 +596,9 @@ are separate from the first click:
   file.
 - **Plan**: the planning tools, with no game.
 - **Teach**: instructor review and the guide for instructors.
+
+Below them, a **Paper edition** card opens each edition's digital ledger
+(see "The paper edition").
 
 Each screen has a Home button back to it; the game autosaves, so leaving it
 loses nothing.
