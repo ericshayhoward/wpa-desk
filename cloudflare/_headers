@@ -1,0 +1,7 @@
+# Files the build names by what's in them, so a changed file has a new name and a browser can keep the old one.
+/wpa-desk/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The copy to look over isn't for search engines.
+https://preview.ericshayhoward.com/*
+  X-Robots-Tag: noindex

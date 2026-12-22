@@ -33,6 +33,8 @@ jobs:
 
   deploy:
     needs: build
+    # A branch's copy never goes to the live site.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -40,3 +42,28 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # The same built files, sent to Cloudflare too (wrangler.jsonc). It's skipped until the repo has a
+  # CLOUDFLARE_ACCOUNT_ID variable, and it needs a CLOUDFLARE_API_TOKEN secret. Run by hand from another branch,
+  # only this part publishes.
+  cloudflare:
+    needs: build
+    if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: built
+      - run: mkdir dist && tar -xf built/artifact.tar -C dist
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: 4.177.0

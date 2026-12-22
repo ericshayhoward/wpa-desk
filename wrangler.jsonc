@@ -1,0 +1,16 @@
+// How the game is served from Cloudflare, at ericshayhoward.com/wpa-desk/. The deploy sends the same built files here
+// and to GitHub Pages. The first route does nothing until the domain's records are proxied (orange cloud); the second
+// is the copy to look over first.
+{
+	"$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+	"name": "wpa-desk",
+	"compatibility_date": "2026-12-22",
+	"routes": [
+		{ "pattern": "ericshayhoward.com/wpa-desk/*", "zone_name": "ericshayhoward.com" },
+		{ "pattern": "preview.ericshayhoward.com/wpa-desk/*", "zone_name": "ericshayhoward.com" }
+	],
+	"workers_dev": false,
+	"preview_urls": false,
+	"build": { "command": "cp cloudflare/_headers dist/" },
+	"assets": { "directory": "./dist", "base_path": "/wpa-desk" }
+}
