@@ -162,7 +162,8 @@ npm run build
 
 - Remote: `origin` is the public GitHub repo `ericshayhoward/wpa-desk` (public since 2026-10-03).
 - Deploy: pushing to `main` runs `.github/workflows/deploy.yml` (tests, build,
-  GitHub Pages). The site is served at `ericshayhoward.com/wpa-desk/`, so the
+  then Cloudflare, which players get since 2026-12-29, and GitHub Pages, kept
+  for now to go back to). The site is served at `ericshayhoward.com/wpa-desk/`, so the
   build uses `base: "/wpa-desk/"`; reference assets through Vite, not
   root-absolute paths. Storage keys share the origin with the website and
   must keep the `wpa-desk:` prefix.

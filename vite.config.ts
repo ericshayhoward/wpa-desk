@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig(({ command }) => ({
-  // The build is published as a GitHub Pages project site at ericshayhoward.com/wpa-desk/.
+  // The build is served at ericshayhoward.com/wpa-desk/.
   base: command === "build" ? "/wpa-desk/" : "/",
   plugins: [react()],
   test: {
